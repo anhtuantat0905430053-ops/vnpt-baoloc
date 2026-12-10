@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sổ Tay Bán Hàng · VNPT Lâm Đồng (Bảo Lộc)</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0066CC" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-[#004E9E] via-[#0066CC] to-[#0284C7] text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/25 shrink-0">
+            <i data-lucide="wifi" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold leading-tight">Sổ Tay Bán Hàng · VNPT Lâm Đồng</h1>
+            <p class="text-xs text-sky-100">TP. Bảo Lộc &amp; lân cận · Giá đã gồm VAT</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="tel:0948529090" class="inline-flex items-center gap-1.5 bg-white text-[#0052A3] hover:bg-sky-50 font-semibold text-xs sm:text-sm px-3 py-1.5 rounded-lg shadow-sm transition">
+          <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+          <span>0948.52.90.90</span>
+        </a>
+        <a href="https://zalo.me/0829546546" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-sky-500/30 hover:bg-sky-500/45 border border-white/30 text-white font-semibold text-xs sm:text-sm px-3 py-1.5 rounded-lg transition">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+          <span>Zalo 0829.546.546</span>
+        </a>
+        <a href="https://vnptlamdong.net" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm px-2.5 py-1.5 rounded-lg transition">
+          <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+          <span>vnptlamdong.net</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Search + Mode Bar -->
+    <div class="bg-white/10 border-t border-white/15">
+      <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="searchInput" type="text" placeholder="Tìm tên gói, tốc độ, giá (vd: SLAY_F, Mesh, VIP349, 215K, D20, eSIM)..." class="w-full pl-9 pr-9 py-2 rounded-lg text-sm text-slate-900 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-300" />
+          <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5" aria-label="Xóa tìm kiếm">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="modeCatalogBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#0052A3] shadow-sm transition">
+            Danh mục gói cước
+          </button>
+          <button id="modeWizardBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/15 text-white hover:bg-white/25 transition inline-flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Chọn gói nhanh</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5">
+
+    <!-- Catalog View -->
+    <section id="catalogView">
+      <!-- Category Pills -->
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4 border-b border-slate-200"></div>
+
+      <!-- Summary Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <p id="resultSummary" class="text-sm text-slate-600 font-medium"></p>
+        <span class="text-xs text-slate-500">Bấm <strong>Copy báo giá</strong> trên thẻ để gửi nhanh qua Zalo/Facebook</span>
+      </div>
+
+      <!-- Grid -->
+      <div id="packageGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden bg-white border border-slate-200 rounded-2xl p-8 text-center">
+        <p class="text-slate-700 font-semibold mb-1">Không tìm thấy gói cước phù hợp</p>
+        <p class="text-sm text-slate-500 mb-3">Thử từ khóa khác hoặc chọn lại danh mục Tất cả.</p>
+        <button id="resetFilterBtn" type="button" class="px-4 py-2 rounded-lg bg-[#0066CC] text-white text-sm font-semibold hover:bg-[#0052A3] transition">Xem tất cả gói cước</button>
+      </div>
+    </section>
+
+    <!-- Wizard View -->
+    <section id="wizardView" class="hidden">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm mb-5">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-1">Gợi ý gói cước nhanh theo nhu cầu khách hàng</h2>
+        <p class="text-sm text-slate-500 mb-4">Chọn nhóm nhu cầu để lọc nhanh các gói bán chạy nhất tại Bảo Lộc – Lâm Đồng.</p>
+        <div id="wizardNeeds" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+      <div id="wizardResults" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-8">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>
+        <strong class="text-slate-700">Anh Tuấn · VNPT Bảo Lộc – Lâm Đồng</strong> · Hotline/Zalo: 0948.52.90.90 – 0829.546.546
+      </div>
+      <div>Website: <a href="https://vnptlamdong.net" target="_blank" rel="noopener noreferrer" class="text-[#0066CC] hover:underline font-medium">vnptlamdong.net</a></div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText">Đã sao chép báo giá</span>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      { id: 'all', label: 'Tất cả' },
+      { id: 'family', label: 'Gia đình' },
+      { id: 'mytv', label: 'MyTV Lẻ' },
+      { id: 'camera_mesh', label: 'Camera, TTN & Mesh' },
+      { id: 'cafe_shop', label: 'Quán & Homestay' },
+      { id: 'business', label: 'KHDN & IP Tĩnh' },
+      { id: 'mobile_month', label: 'Di động tháng' },
+      { id: 'mobile_short', label: 'Di động ngắn ngày' },
+      { id: 'esim', label: 'eSIM Quốc tế' }
+    ];
+
+    const PACKAGES = [
+      // 1. GIA ĐÌNH (24 gói)
+      { id: 'fam-slayf', cat: 'family', sub: 'Mới nhất (01/12/2026–31/03/2027)', name: 'HOME SLAY_F', price: '215.000đ/tháng', badge: 'Bán chạy', specs: '300ULM Mbps (300–1.000 Mbps) + 01 Mesh 6 + 01 Camera Indoor Cloud 1 ngày. 3T: 645K | 6T: 1.290K | 12/13T: 2.580K (Hòa mạng 300K).' },
+      { id: 'fam-h1m', cat: 'family', sub: 'Gói tấn công', name: 'Home1_M', price: '195.000đ/tháng', badge: 'Mới', specs: '300 Mbps + 01 thiết bị WiFi Mesh 6.' },
+      { id: 'fam-hcc', cat: 'family', sub: 'Gói tấn công', name: 'Home Cam Canh', price: '195.000đ/tháng', badge: 'Mới', specs: '300 Mbps + 01 Camera Indoor Cloud 1 ngày.' },
+      { id: 'fam-htvone', cat: 'family', sub: 'Gói tấn công', name: 'HomeTV One', price: '230.000đ/tháng', badge: 'Mới', specs: '300 Mbps + MyTV App Flexi 1/2 + 01 Camera Indoor Cloud 1 ngày.' },
+      { id: 'fam-h1', cat: 'family', sub: 'Home cơ bản', name: 'Home 1', price: '190.000đ/tháng', specs: '300 Mbps + GreenNet / Family Safe.' },
+      { id: 'fam-h2', cat: 'family', sub: 'Home cơ bản', name: 'Home 2', price: '235.000đ/tháng', specs: '500ULM Mbps + GreenNet / Family Safe.' },
+      { id: 'fam-h3', cat: 'family', sub: 'Home cơ bản', name: 'Home 3', price: '290.000đ/tháng', specs: '1 Gbps + GreenNet / Family Safe.' },
+      { id: 'fam-h1mesh', cat: 'family', sub: 'Home + Mesh', name: 'Home 1 Mesh', price: '215.000đ/tháng', specs: '300 Mbps + Bảo mật + 01 WiFi Mesh 6.' },
+      { id: 'fam-h1-2m', cat: 'family', sub: 'Home + Mesh', name: 'Home 1 - 2 Mesh', price: '220.000đ/tháng', specs: '300 Mbps + Bảo mật + 02 WiFi Mesh 6.' },
+      { id: 'fam-h2mesh', cat: 'family', sub: 'Home + Mesh', name: 'Home 2 Mesh', price: '240.000đ/tháng', specs: '500ULM Mbps + Bảo mật + 01 WiFi Mesh 6.' },
+      { id: 'fam-h2-2m', cat: 'family', sub: 'Home + Mesh', name: 'Home 2 - 2 Mesh', price: '245.000đ/tháng', specs: '500ULM Mbps + Bảo mật + 02 WiFi Mesh 6.' },
+      { id: 'fam-h3mesh', cat: 'family', sub: 'Home + Mesh', name: 'Home 3 Mesh', price: '310.000đ/tháng', specs: '1 Gbps + Bảo mật + 01 WiFi Mesh 6.' },
+      { id: 'fam-h3-2m', cat: 'family', sub: 'Home + Mesh', name: 'Home 3 - 2 Mesh', price: '335.000đ/tháng', specs: '1 Gbps + Bảo mật + 02 WiFi Mesh 6.' },
+      { id: 'fam-htv1', cat: 'family', sub: 'HomeTV cơ bản', name: 'HomeTV 1', price: '215.000đ/tháng', specs: '300 Mbps + Bảo mật + MyTV App Flexi 1/2/Film/Film+.' },
+      { id: 'fam-htv2', cat: 'family', sub: 'HomeTV cơ bản', name: 'HomeTV 2', price: '240.000đ/tháng', specs: '500ULM Mbps + Bảo mật + MyTV App Flexi 1/2/Film/Film+.' },
+      { id: 'fam-htv3', cat: 'family', sub: 'HomeTV cơ bản', name: 'HomeTV 3', price: '310.000đ/tháng', specs: '1 Gbps + Bảo mật + MyTV App Flexi 1/2/Film/Film+.' },
+      { id: 'fam-htv1m', cat: 'family', sub: 'HomeTV + Mesh', name: 'HomeTV 1 Mesh', price: '230.000đ/tháng', specs: '300 Mbps + MyTV App + 01 WiFi Mesh 6.' },
+      { id: 'fam-htv2m', cat: 'family', sub: 'HomeTV + Mesh', name: 'HomeTV 2 Mesh', price: '250.000đ/tháng', specs: '500ULM Mbps + MyTV App + 01 WiFi Mesh 6.' },
+      { id: 'fam-htv2-2m', cat: 'family', sub: 'HomeTV + Mesh', name: 'HomeTV 2 - 2 Mesh', price: '265.000đ/tháng', specs: '500ULM Mbps + MyTV App + 02 WiFi Mesh 6.' },
+      { id: 'fam-htv3m', cat: 'family', sub: 'HomeTV + Mesh', name: 'HomeTV 3 Mesh', price: '330.000đ/tháng', specs: '1 Gbps + MyTV App + 01 WiFi Mesh 6.' },
+      { id: 'fam-htv3-2m', cat: 'family', sub: 'HomeTV + Mesh', name: 'HomeTV 3 - 2 Mesh', price: '355.000đ/tháng', specs: '1 Gbps + MyTV App + 02 WiFi Mesh 6.' },
+      { id: 'fam-vip1', cat: 'family', sub: 'HomeTV VIP', name: 'HomeTV VIP1', price: '240.000đ/tháng', specs: '300 Mbps + MyTV VIP App.' },
+      { id: 'fam-vip1m', cat: 'family', sub: 'HomeTV VIP', name: 'HomeTV VIP1 Mesh', price: '270.000đ/tháng', specs: '300 Mbps + MyTV VIP App + 01 WiFi Mesh 6.' },
+      { id: 'fam-vip3m', cat: 'family', sub: 'HomeTV VIP', name: 'HomeTV VIP3 Mesh', price: '360.000đ/tháng', specs: '500ULM Mbps + MyTV VIP App + 01 WiFi Mesh 6.' },
+
+      // 2. MYTV LẺ & KÊNH CỘNG THÊM
+      { id: 'mytv-flexi', cat: 'mytv', sub: 'MyTV App lẻ', name: 'MyTV Flexi 1 / Flexi 2', price: '65.000đ/tháng', specs: 'Truyền hình MyTV trên SmartTV/Điện thoại, gói Flexi 1 hoặc Flexi 2.' },
+      { id: 'mytv-film', cat: 'mytv', sub: 'MyTV App lẻ', name: 'MyTV Film / Film+', price: '65.000đ/tháng', specs: 'Kho phim bộ, phim chiếu rạp đặc sắc trên MyTV App.' },
+      { id: 'mytv-vip', cat: 'mytv', sub: 'MyTV App lẻ', name: 'MyTV VIP', price: '95.000đ/tháng', specs: 'Trọn bộ kênh truyền hình + kho phim & thể thao VIP.' },
+      { id: 'mytv-vtci', cat: 'mytv', sub: 'MyTV App lẻ', name: 'Cơ bản VTCI', price: '22.000đ/tháng', specs: 'Gói kênh truyền hình thiết yếu VTCI.' },
+      { id: 'mytv-addon', cat: 'mytv', sub: 'Kênh cộng thêm', name: 'Kênh cộng thêm MyTV', price: 'Theo gói chọn', specs: 'VTVcab, SCTV, Danet, Galaxy VIP, HBO GO, Eloplay, Tắt quảng cáo.' },
+
+      // 3. CAMERA, TTN & MESH ADD-ON
+      { id: 'cam-in', cat: 'camera_mesh', sub: 'Camera Add-On', name: 'Camera Trong Nhà (Indoor)', price: '30.000đ/tháng (hoặc mua đứt 789K)', badge: 'Phổ biến', specs: 'Gắn thêm trên mạng VNPT. Mua đứt 789.000đ tặng thẻ nhớ 64GB, miễn phí lắp.' },
+      { id: 'cam-out', cat: 'camera_mesh', sub: 'Camera Add-On', name: 'Camera Ngoài Trời (Outdoor)', price: '50.000đ/tháng (hoặc mua đứt 990K)', specs: 'Chống nước IP67, AI cảnh báo. Mua đứt 990.000đ tặng thẻ nhớ 64GB, miễn phí lắp.' },
+      { id: 'cam-combo', cat: 'camera_mesh', sub: 'Camera Add-On', name: 'Combo 1 Cam Ngoài + 1 Cam Trong', price: '66.000đ/tháng', specs: 'Kèm lưu trữ Cloud 3 ngày.' },
+      { id: 'cam-multi', cat: 'camera_mesh', sub: 'Camera Add-On', name: 'Gói nhiều Camera Indoor (3 / 5 / 10 Cam)', price: '80K / 130K / 250K/tháng', specs: 'Lắp đặt đồng bộ nhiều mắt cho nhà xưởng, dãy trọ, cửa hàng.' },
+      { id: 'cam-cloud', cat: 'camera_mesh', sub: 'Cloud Lưu Trữ', name: 'Cloud Camera 7 / 15 / 30 ngày', price: 'Theo gói Cloud', specs: 'Lưu trữ đám mây an toàn, xem lại mọi lúc khi mất thẻ nhớ.' },
+      { id: 'ttn-nvr', cat: 'camera_mesh', sub: 'Thiết bị mua đứt (TTN)', name: 'Đầu ghi Camera WN883P TTN', price: '1.870.000đ/lần', badge: 'Mới', specs: 'Thanh toán 1 lần: 01 Đầu ghi VNPT Network Video Recorder WN883P.' },
+      { id: 'ttn-mesh6', cat: 'camera_mesh', sub: 'Thiết bị mua đứt (TTN)', name: 'Mesh 6 TTN (Mesh6_MSTT)', price: '699.000đ/lần', badge: 'Mới', specs: 'Trả 1 lần: 01 thiết bị WiFi Mesh 6 iGate EW302S.' },
+      { id: 'mesh-p1', cat: 'camera_mesh', sub: 'Mesh Add-On thuê tháng', name: 'Pack 1 (1 Mesh)', price: '30.000đ/tháng', badge: 'Mới', specs: 'Thuê thêm 01 thiết bị WiFi Mesh mở rộng vùng phủ.' },
+      { id: 'mesh-p2', cat: 'camera_mesh', sub: 'Mesh Add-On thuê tháng', name: 'Pack 2 (2 Mesh)', price: '50.000đ/tháng', badge: 'Mới', specs: 'Thuê thêm 02 thiết bị WiFi Mesh.' },
+      { id: 'mesh-p3', cat: 'camera_mesh', sub: 'Mesh Add-On thuê tháng', name: 'Pack 3 (3 Mesh)', price: '75.000đ/tháng', badge: 'Mới', specs: 'Thuê thêm 03 thiết bị WiFi Mesh.' },
+      { id: 'mesh-p4', cat: 'camera_mesh', sub: 'Mesh Add-On thuê tháng', name: 'Pack 4 (4 Mesh)', price: '100.000đ/tháng', badge: 'Mới', specs: 'Thuê thêm 04 thiết bị WiFi Mesh.' },
+      { id: 'mesh-p5', cat: 'camera_mesh', sub: 'Mesh Add-On thuê tháng', name: 'Pack 5 (5 Mesh)', price: '120.000đ/tháng', badge: 'Mới', specs: 'Thuê thêm 05 thiết bị WiFi Mesh.' },
+      { id: 'mesh-p5s', cat: 'camera_mesh', sub: 'Mesh Add-On thuê tháng', name: 'Pack 5* (5 Mesh · KHDN/Dự án)', price: '100.000đ/tháng', badge: 'Mới', specs: '05 thiết bị Mesh — áp dụng cho KHDN, cá nhân theo dự án, sở ban ngành, HCSN.' },
+      { id: 'mesh-p6', cat: 'camera_mesh', sub: 'Mesh Add-On thuê tháng', name: 'Pack 6 (6 Mesh)', price: '140.000đ/tháng', badge: 'Mới', specs: 'Thuê thêm 06 thiết bị WiFi Mesh.' },
+      { id: 'mesh-p7', cat: 'camera_mesh', sub: 'Mesh Add-On thuê tháng', name: 'Pack 7 (7 Mesh)', price: '160.000đ/tháng', badge: 'Mới', specs: 'Thuê thêm 07 thiết bị WiFi Mesh.' },
+      { id: 'mesh-p8', cat: 'camera_mesh', sub: 'Mesh Add-On thuê tháng', name: 'Pack 8 (8 Mesh)', price: '180.000đ/tháng', badge: 'Mới', specs: 'Thuê thêm 08 thiết bị WiFi Mesh.' },
+      { id: 'mesh-p9', cat: 'camera_mesh', sub: 'Mesh Add-On thuê tháng', name: 'Pack 9 (9 Mesh)', price: '200.000đ/tháng', badge: 'Mới', specs: 'Thuê thêm 09 thiết bị WiFi Mesh.' },
+      { id: 'mesh-p10', cat: 'camera_mesh', sub: 'Mesh Add-On thuê tháng', name: 'Pack 10 (10 Mesh)', price: '220.000đ/tháng', badge: 'Mới', specs: 'Thuê thêm 10 thiết bị WiFi Mesh.' },
+      { id: 'mesh-p10s', cat: 'camera_mesh', sub: 'Mesh Add-On thuê tháng', name: 'Pack 10* (10 Mesh · KHDN/Dự án)', price: '200.000đ/tháng', badge: 'Mới', specs: '10 thiết bị Mesh — áp dụng cho KHDN, cá nhân theo dự án, sở ban ngành, HCSN.' },
+
+      // 4. QUÁN CAFE, HOMESTAY, SHOP
+      { id: 'cafe-s1', cat: 'cafe_shop', sub: 'Fiber S (Không kèm Mesh)', name: 'FiberS1', price: '418.000đ/tháng', specs: 'Tốc độ 500 Mbps ổn định cho quán vừa & nhỏ, shop.' },
+      { id: 'cafe-s2', cat: 'cafe_shop', sub: 'Fiber S (Không kèm Mesh)', name: 'FiberS2', price: '660.000đ/tháng', specs: 'Tốc độ 800 Mbps tải nhiều thiết bị cùng lúc.' },
+      { id: 'cafe-s3', cat: 'cafe_shop', sub: 'Fiber S (Không kèm Mesh)', name: 'FiberS3', price: '814.000đ/tháng', specs: 'Tốc độ 1.000 Mbps cho quán lớn, sân vườn.' },
+      { id: 'cafe-w1', cat: 'cafe_shop', sub: 'Fiber Wifi (Kèm Mesh 6)', name: 'Fiber Wifi1', price: '473.000đ/tháng', badge: 'Bán chạy', specs: '500 Mbps + 01 WiFi Mesh 6 phủ sóng rộng.' },
+      { id: 'cafe-w2', cat: 'cafe_shop', sub: 'Fiber Wifi (Kèm Mesh 6)', name: 'Fiber Wifi2', price: '748.000đ/tháng', badge: 'Bán chạy', specs: '800 Mbps + 02 WiFi Mesh 6 cho quán 2–3 tầng, homestay.' },
+      { id: 'cafe-w3', cat: 'cafe_shop', sub: 'Fiber Wifi (Kèm Mesh 6)', name: 'Fiber Wifi3', price: '902.000đ/tháng', specs: '1.000 Mbps + 02 WiFi Mesh 6 hiệu năng cao.' },
+
+      // 5. DOANH NGHIỆP KHDN & IP TĨNH
+      { id: 'biz-eco1', cat: 'business', sub: 'FiberEco', name: 'FiberEco1', price: '352.000đ/tháng', specs: '150 Mbps — Phù hợp văn phòng nhỏ, hệ thống camera.' },
+      { id: 'biz-eco2', cat: 'business', sub: 'FiberEco', name: 'FiberEco2', price: '418.000đ/tháng', specs: '250 Mbps — Doanh nghiệp vừa & nhỏ.' },
+      { id: 'biz-eco3', cat: 'business', sub: 'FiberEco', name: 'FiberEco3', price: '858.000đ/tháng', specs: '300 Mbps + 01 IP WAN tĩnh.' },
+      { id: 'biz-eco4', cat: 'business', sub: 'FiberEco (Quốc tế)', name: 'FiberEco4', price: '1.100.000đ/tháng', badge: 'Mới', specs: '400 Mbps, cam kết quốc tế 8 Mbps, 01 IPv4 Wan tĩnh.' },
+      { id: 'biz-eco5', cat: 'business', sub: 'FiberEco (Quốc tế)', name: 'FiberEco5', price: '3.520.000đ/tháng', badge: 'Mới', specs: '500 Mbps, QT cam kết 16 Mbps, dự phòng 4G/5G 20GB, 01 IPv4 Wan tĩnh.' },
+      { id: 'biz-x2', cat: 'business', sub: 'FiberXtra (IP tĩnh)', name: 'FiberXtra2', price: '550.000đ/tháng', specs: '400 Mbps + 01 IP WAN tĩnh.' },
+      { id: 'biz-x3', cat: 'business', sub: 'FiberXtra (IP tĩnh)', name: 'FiberXtra3', price: '1.760.000đ/tháng', badge: 'Mới', specs: '600 Mbps, 01 IPv4 Wan tĩnh, 01 subnet /56 IPv6 Lan tĩnh.' },
+      { id: 'biz-x4', cat: 'business', sub: 'FiberXtra (IP tĩnh)', name: 'FiberXtra4', price: '5.500.000đ/tháng', badge: 'Mới', specs: '800 Mbps, 01 IPv4 Wan tĩnh + 1 Block 08 IPv4 Lan, /56 IPv6 Lan tĩnh.' },
+      { id: 'biz-x5', cat: 'business', sub: 'FiberXtra (IP tĩnh)', name: 'FiberXtra5', price: '8.800.000đ/tháng', badge: 'Mới', specs: '1.000 Mbps, 01 IPv4 Wan tĩnh + 1 Block 08 IPv4 Lan, /56 IPv6 Lan tĩnh.' },
+      { id: 'biz-x6', cat: 'business', sub: 'FiberXtra (IP tĩnh)', name: 'FiberXtra6', price: '16.500.000đ/tháng', badge: 'Mới', specs: '2.000 Mbps, 01 IPv4 Wan tĩnh + 1 Block 08 IPv4 Lan, /56 IPv6 Lan tĩnh.' },
+      { id: 'biz-f4', cat: 'business', sub: 'Fiber Premium (Cam kết QT)', name: 'Fiber4', price: '2.200.000đ/tháng', badge: 'Mới', specs: '400 Mbps, QT cam kết 12 Mbps, dự phòng 4G/5G 20GB, 01 IPv4 Wan tĩnh.' },
+      { id: 'biz-f5', cat: 'business', sub: 'Fiber Premium (Cam kết QT)', name: 'Fiber5', price: '5.500.000đ/tháng', badge: 'Mới', specs: '500 Mbps, QT cam kết 24 Mbps, dự phòng 4G/5G 30GB, 1 Wan + Block 08 Lan tĩnh.' },
+      { id: 'biz-f6', cat: 'business', sub: 'Fiber Premium (Cam kết QT)', name: 'Fiber6', price: '9.900.000đ/tháng', badge: 'Mới', specs: '600 Mbps, QT cam kết 32 Mbps, dự phòng 4G/5G 30GB, 1 Wan + Block 08 Lan tĩnh.' },
+      { id: 'biz-fv6', cat: 'business', sub: 'Fiber Premium (Cam kết QT)', name: 'FiberVip6', price: '13.200.000đ/tháng', badge: 'Mới', specs: '600 Mbps, QT cam kết 45 Mbps, dự phòng FiberXtra1, 1 Wan + Block 08 Lan tĩnh.' },
+      { id: 'biz-f7', cat: 'business', sub: 'Fiber Premium (Cam kết QT)', name: 'Fiber7', price: '17.600.000đ/tháng', badge: 'Mới', specs: '800 Mbps, QT cam kết 55 Mbps, dự phòng 4G/5G 50GB, 1 Wan + Block 08 Lan tĩnh.' },
+      { id: 'biz-fv7', cat: 'business', sub: 'Fiber Premium (Cam kết QT)', name: 'FiberVip7', price: '22.000.000đ/tháng', badge: 'Mới', specs: '800 Mbps, QT cam kết 65 Mbps, dự phòng FiberXtra1, 1 Wan + Block 08 Lan tĩnh.' },
+      { id: 'biz-f8', cat: 'business', sub: 'Fiber Premium (Cam kết QT)', name: 'Fiber8', price: '27.500.000đ/tháng', badge: 'Mới', specs: '1.000 Mbps, QT cam kết 80 Mbps, dự phòng 4G/5G 50GB, 1 Wan + Block 08 Lan tĩnh.' },
+      { id: 'biz-fv8', cat: 'business', sub: 'Fiber Premium (Cam kết QT)', name: 'FiberVip8', price: '33.000.000đ/tháng', badge: 'Mới', specs: '1.000 Mbps, QT cam kết 100 Mbps, dự phòng FiberXtra2, 1 Wan + Block 08 Lan tĩnh.' },
+      { id: 'biz-fv9', cat: 'business', sub: 'Fiber Premium (Cam kết QT)', name: 'FiberVip9', price: '60.500.000đ/tháng', badge: 'Mới', specs: '2.500 Mbps, QT cam kết 200 Mbps, dự phòng FiberXtra2, 1 Wan + Block 08 Lan tĩnh.' },
+      { id: 'biz-on3', cat: 'business', sub: 'FiberOn', name: 'FiberOn3', price: '2.750.000đ/tháng', badge: 'Mới', specs: '600 Mbps, QT cam kết 12 Mbps, 01 IPv4 Wan tĩnh, /56 IPv6 Lan tĩnh.' },
+      { id: 'biz-m1', cat: 'business', sub: 'Đa phiên (Dãy trọ / MMO)', name: 'FiberM1', price: '390.000đ/tháng', specs: 'Hỗ trợ 10 phiên kết nối đồng thời.' },
+      { id: 'biz-m2', cat: 'business', sub: 'Đa phiên (Dãy trọ / MMO)', name: 'FiberM2', price: '786.000đ/tháng', specs: 'Hỗ trợ 15 phiên kết nối đồng thời.' },
+      { id: 'biz-m3', cat: 'business', sub: 'Đa phiên (Dãy trọ / MMO)', name: 'FiberM3', price: '1.286.000đ/tháng', specs: 'Hỗ trợ 32 phiên kết nối đồng thời.' },
+      { id: 'biz-pro1', cat: 'business', sub: 'Cao cấp', name: 'FiberPro1', price: '1.450.000đ/tháng', specs: '2.500 Mbps + 03 WiFi Mesh 6.' },
+      { id: 'biz-ip1', cat: 'business', sub: 'IP Tĩnh mua thêm', name: '01 IPv4 Wan tĩnh', price: '220.000đ/tháng', badge: 'Mới', specs: 'Mua thêm ngoài gói cho server, camera, phần mềm từ xa.' },
+      { id: 'biz-ip8', cat: 'business', sub: 'IP Tĩnh mua thêm', name: 'Block 08 IPv4 Lan tĩnh', price: '550.000đ/tháng', badge: 'Mới', specs: 'Dải 08 IPv4 Lan tĩnh bổ sung ngoài gói.' },
+      { id: 'biz-ip16', cat: 'business', sub: 'IP Tĩnh mua thêm', name: 'Block 16 IPv4 Lan tĩnh', price: '1.100.000đ/tháng', badge: 'Mới', specs: 'Dải 16 IPv4 Lan tĩnh bổ sung ngoài gói.' },
+      { id: 'biz-ip32', cat: 'business', sub: 'IP Tĩnh mua thêm', name: 'Block 32 IPv4 Lan tĩnh', price: '2.200.000đ/tháng', badge: 'Mới', specs: 'Dải 32 IPv4 Lan tĩnh bổ sung ngoài gói.' },
+
+      // 6. DI ĐỘNG VINAPHONE – GÓI THÁNG
+      { id: 'mob-50g', cat: 'mobile_month', sub: 'Data & MXH', name: 'YT50G / FB50G / TK50G', price: '50.000đ/tháng', specs: '2GB Data + Miễn phí Data YouTube / Facebook / TikTok.' },
+      { id: 'mob-y100', cat: 'mobile_month', sub: 'Data & MXH', name: 'YOLO100', price: '100.000đ/tháng', specs: '2GB/ngày.' },
+      { id: 'mob-y100m', cat: 'mobile_month', sub: 'Data & MXH', name: 'YOLO100M', price: '100.000đ/tháng', specs: '1GB/ngày + Free TikTok, Facebook, YouTube, MyTV.' },
+      { id: 'mob-dt120', cat: 'mobile_month', sub: 'Data thuần', name: 'DT120', price: '120.000đ/tháng', badge: 'Mới', specs: '20GB/chu kỳ.' },
+      { id: 'mob-soda125', cat: 'mobile_month', sub: 'Data khủng', name: 'SODA125', price: '125.000đ/tháng', specs: '8GB/ngày + Free YT, TikTok, MyTV + Cambridge.' },
+      { id: 'mob-soda155', cat: 'mobile_month', sub: 'Data khủng', name: 'SODA155', price: '155.000đ/tháng', badge: 'Mới', specs: '8GB/ngày + 1.500p nội mạng + 150p ngoại mạng + 200 SMS.' },
+      { id: 'mob-y125z', cat: 'mobile_month', sub: 'Data & MXH', name: 'YOLO125Z', price: '125.000đ/tháng', specs: '11GB/ngày nội tỉnh + MyTV.' },
+      { id: 'mob-y125g', cat: 'mobile_month', sub: 'Game & Data', name: 'YOLO125G', price: '125.000đ/tháng', specs: '7GB/ngày + Free Liên Quân, FreeFire, FC Online.' },
+      { id: 'mob-y125v', cat: 'mobile_month', sub: 'Data & Giải trí', name: 'YOLO125V', price: '125.000đ/tháng', specs: '7GB/ngày + Reavol + MyTV.' },
+      { id: 'mob-5g150', cat: 'mobile_month', sub: 'Gói 5G', name: '5G150', price: '150.000đ/tháng', specs: '7GB/ngày + Free MXH + MyTV.' },
+      { id: 'mob-35g150', cat: 'mobile_month', sub: 'Gói 5G dài kỳ', name: '35G150 (3 tháng)', price: '450.000đ/3 tháng', badge: 'Mới', specs: '7GB/ngày + TikTok, YouTube, Facebook + gần 120 kênh SCTV/phim.' },
+      { id: 'mob-65g150', cat: 'mobile_month', sub: 'Gói 5G dài kỳ', name: '65G150 (4 tháng)', price: '900.000đ/4 tháng', badge: 'Mới', specs: '7GB/ngày + TikTok, YouTube, Facebook + gần 120 kênh SCTV/phim.' },
+      { id: 'mob-125g150', cat: 'mobile_month', sub: 'Gói 5G dài kỳ', name: '125G150 (12 tháng)', price: '1.800.000đ/12 tháng', badge: 'Mới', specs: '7GB/ngày + TikTok, YouTube, Facebook + gần 120 kênh SCTV/phim.' },
+      { id: 'mob-u150', cat: 'mobile_month', sub: 'Data thuần', name: 'U150', price: '150.000đ/tháng', specs: '7GB/ngày tốc độ cao.' },
+      { id: 'mob-u1500', cat: 'mobile_month', sub: 'Data dài kỳ', name: 'U1500', price: '6T: 900K | 12T: 1.500K', specs: '500GB/tháng, tiện lợi cho bộ phát WiFi 4G/5G hoặc máy phụ.' },
+      { id: 'mob-fclub', cat: 'mobile_month', sub: 'Combo Thoại + Data', name: 'FCLUB', price: '79.000đ/30 ngày', badge: 'Bán chạy', specs: '3GB/ngày + 1.500p nội mạng + 60p ngoại mạng.' },
+      { id: 'mob-vd89p', cat: 'mobile_month', sub: 'Combo Thoại + Data', name: 'VD89P', price: '89.000đ/30 ngày', specs: '4GB/ngày + gọi nội mạng <20p + 50p ngoại mạng.' },
+      { id: 'mob-vd130', cat: 'mobile_month', sub: 'Combo Thoại + Data', name: 'VD130', price: '130.000đ/tháng', specs: '2GB/ngày + 1.500p nội mạng + 80p ngoại mạng.' },
+      { id: 'mob-vd130m', cat: 'mobile_month', sub: 'Combo Thoại + Data', name: 'VD130M', price: '130.000đ/tháng', badge: 'Mới', specs: '1,5GB/ngày + Free YouTube, TikTok, FB, Messenger, IG + <=10p nội mạng max 1.500p + 50p ngoại.' },
+      { id: 'mob-vd150', cat: 'mobile_month', sub: 'Combo Thoại + Data', name: 'VD150', price: '150.000đ/tháng', badge: 'Mới', specs: '2GB/ngày + <=10p nội mạng max 1.500p + 80p ngoại mạng.' },
+      { id: 'mob-d159v', cat: 'mobile_month', sub: 'Combo Thoại + Data', name: 'D159V', price: '159.000đ/tháng', badge: 'Bán chạy', specs: '6GB/ngày + 1.500p nội mạng + 200p ngoại mạng + Free MXH.' },
+      { id: 'mob-d169g', cat: 'mobile_month', sub: 'Data lớn + Thoại', name: 'D169G', price: '169.000đ/tháng', badge: 'Mới', specs: '7GB/ngày + 2.000p nội mạng + 150p ngoại mạng.' },
+      { id: 'mob-v199', cat: 'mobile_month', sub: 'Combo Thoại + Data', name: 'V199 / VIP199', price: '199.000đ/tháng', specs: '8GB/ngày + 2.000p nội mạng + 250p ngoại mạng + Free MXH.' },
+      { id: 'mob-vip249', cat: 'mobile_month', sub: 'Nhóm VIP Cao cấp', name: 'VIP249', price: '249.000đ/tháng', specs: '10GB/ngày + 2.000p nội mạng + 300p ngoại mạng + Free MXH.' },
+      { id: 'mob-vip349', cat: 'mobile_month', sub: 'Nhóm VIP Cao cấp', name: 'VIP349', price: '349.000đ/tháng', badge: 'Mới', specs: '10GB/ngày + Zalo/FB/YT/TikTok/WhatsApp + chia sẻ 2 TV 1GB/ngày + 2.000p nội + 300p ngoại.' },
+      { id: 'mob-vip499', cat: 'mobile_month', sub: 'Nhóm VIP Cao cấp', name: 'VIP499', price: '499.000đ/tháng', badge: 'Mới', specs: 'Ưu đãi VIP cao cấp tương tự VIP349 + hạn mức đặc quyền.' },
+      { id: 'mob-vip599', cat: 'mobile_month', sub: 'Nhóm VIP Cao cấp', name: 'VIP599', price: '599.000đ/tháng', badge: 'Mới', specs: 'Ưu đãi VIP cao cấp tương tự VIP349 + hạn mức đặc quyền.' },
+      { id: 'mob-vip699', cat: 'mobile_month', sub: 'Nhóm VIP Cao cấp', name: 'VIP699', price: '699.000đ/tháng', badge: 'Mới', specs: 'Ưu đãi VIP cao cấp tương tự VIP349 + hạn mức đặc quyền.' },
+      { id: 'mob-vip899', cat: 'mobile_month', sub: 'Nhóm VIP Cao cấp', name: 'VIP899', price: '899.000đ/tháng', badge: 'Mới', specs: 'Ưu đãi VIP cao cấp tương tự VIP349 + hạn mức đặc quyền.' },
+      { id: 'mob-vipplus', cat: 'mobile_month', sub: 'Nhóm VIP Cao cấp', name: 'VIPPLUS', price: '1.499.000đ/tháng', badge: 'Mới', specs: 'Gói VIP cao cấp nhất: 10GB/ngày + Free MXH + chia sẻ 2 TV + thoại lớn.' },
+      { id: 'mob-v99n', cat: 'mobile_month', sub: 'Thoại nội + ngoại (VN)', name: 'V99N', price: '99.000đ/tháng', badge: 'Mới', specs: '1.500p nội mạng + 150p ngoại mạng.' },
+      { id: 'mob-v149n', cat: 'mobile_month', sub: 'Thoại nội + ngoại (VN)', name: 'V149N', price: '149.000đ/tháng', badge: 'Mới', specs: '2.000p nội mạng + 250p ngoại mạng.' },
+      { id: 'mob-v199n', cat: 'mobile_month', sub: 'Thoại nội + ngoại (VN)', name: 'V199N', price: '199.000đ/tháng', badge: 'Mới', specs: '2.500p nội mạng + 350p ngoại mạng.' },
+      { id: 'mob-v249n', cat: 'mobile_month', sub: 'Thoại nội + ngoại (VN)', name: 'V249N', price: '249.000đ/tháng', badge: 'Mới', specs: '3.000p nội mạng + 450p ngoại mạng.' },
+      { id: 'mob-v299n', cat: 'mobile_month', sub: 'Thoại nội + ngoại (VN)', name: 'V299N', price: '299.000đ/tháng', badge: 'Mới', specs: '3.500p nội mạng + 600p ngoại mạng.' },
+      { id: 'mob-v399n', cat: 'mobile_month', sub: 'Thoại nội + ngoại (VN)', name: 'V399N', price: '399.000đ/tháng', badge: 'Mới', specs: '4.000p nội mạng + 800p ngoại mạng.' },
+      { id: 'mob-v499n', cat: 'mobile_month', sub: 'Thoại nội + ngoại (VN)', name: 'V499N', price: '499.000đ/tháng', badge: 'Mới', specs: '5.000p nội mạng + 1.000p ngoại mạng.' },
+      { id: 'mob-voice35', cat: 'mobile_month', sub: 'Thoại ngoại mạng', name: 'VOICE35', price: '35.000đ/tháng', badge: 'Mới', specs: '50 phút gọi ngoại mạng.' },
+      { id: 'mob-vn100', cat: 'mobile_month', sub: 'Thoại ngoại mạng', name: 'VN100', price: '70.000đ/tháng', badge: 'Mới', specs: '100 phút gọi ngoại mạng.' },
+      { id: 'mob-vn200', cat: 'mobile_month', sub: 'Thoại ngoại mạng', name: 'VN200', price: '140.000đ/tháng', badge: 'Mới', specs: '200 phút gọi ngoại mạng.' },
+      { id: 'mob-vn300', cat: 'mobile_month', sub: 'Thoại ngoại mạng', name: 'VN300', price: '210.000đ/tháng', badge: 'Mới', specs: '300 phút gọi ngoại mạng.' },
+      { id: 'mob-v25', cat: 'mobile_month', sub: 'Phút gọi trong nước', name: 'V25', price: '25.000đ/tháng', badge: 'Mới', specs: '40 phút gọi trong nước.' },
+      { id: 'mob-v35', cat: 'mobile_month', sub: 'Phút gọi trong nước', name: 'V35', price: '35.000đ/tháng', badge: 'Mới', specs: '55 phút gọi trong nước.' },
+      { id: 'mob-v50', cat: 'mobile_month', sub: 'Phút gọi trong nước', name: 'V50', price: '50.000đ/tháng', badge: 'Mới', specs: '80 phút gọi trong nước.' },
+      { id: 'mob-v75', cat: 'mobile_month', sub: 'Phút gọi trong nước', name: 'V75', price: '75.000đ/tháng', badge: 'Mới', specs: '120 phút gọi trong nước.' },
+      { id: 'mob-v100', cat: 'mobile_month', sub: 'Phút gọi trong nước', name: 'V100', price: '100.000đ/tháng', badge: 'Mới', specs: '165 phút gọi trong nước.' },
+      { id: 'mob-sms15', cat: 'mobile_month', sub: 'SMS', name: 'SMS15', price: '15.000đ/tháng', badge: 'Mới', specs: '300 tin nhắn SMS.' },
+
+      // 7. DI ĐỘNG VINAPHONE – GÓI LẺ NGẮN NGÀY (24 gói)
+      { id: 's-h5', cat: 'mobile_short', sub: 'Data giờ / ngày', name: 'H5', price: '5.000đ/2h', badge: 'Mới', specs: '2GB Data sử dụng trong 2 giờ.' },
+      { id: 's-d5', cat: 'mobile_short', sub: 'Data giờ / ngày', name: 'D5', price: '5.000đ/24h', badge: 'Mới', specs: '1GB Data sử dụng trong 24 giờ.' },
+      { id: 's-d6v', cat: 'mobile_short', sub: 'Data giờ / ngày', name: 'D6V', price: '6.000đ/24h', badge: 'Mới', specs: '2GB Data sử dụng trong 24 giờ.' },
+      { id: 's-h6', cat: 'mobile_short', sub: 'Data giờ / ngày', name: 'H6', price: '6.000đ/6h', badge: 'Mới', specs: '6GB Data sử dụng trong 6 giờ.' },
+      { id: 's-d6sc', cat: 'mobile_short', sub: 'Data giờ / ngày', name: 'D6SC', price: '6.000đ/24h', badge: 'Mới', specs: '2GB Data/24h.' },
+      { id: 's-d7', cat: 'mobile_short', sub: 'Data giờ / ngày', name: 'D7', price: '7.000đ/24h', badge: 'Mới', specs: '1,2GB Data/24h.' },
+      { id: 's-d2', cat: 'mobile_short', sub: 'Data giờ / ngày', name: 'D2', price: '10.000đ/24h', badge: 'Mới', specs: '2GB Data/24h.' },
+      { id: 's-d3', cat: 'mobile_short', sub: 'Data 3–15 ngày', name: 'D3', price: '15.000đ/72h', badge: 'Mới', specs: '3GB Data/3 ngày.' },
+      { id: 's-d15', cat: 'mobile_short', sub: 'Data giờ / ngày', name: 'D15', price: '15.000đ/24h', badge: 'Mới', specs: '5GB Data/24h.' },
+      { id: 's-d20', cat: 'mobile_short', sub: 'Data giờ / ngày', name: 'D20', price: '20.000đ/24h', badge: 'Mới', specs: '25GB Data/24h cực khủng.' },
+      { id: 's-5g30', cat: 'mobile_short', sub: 'Data 5G ngắn ngày', name: '5G30', price: '30.000đ/3 ngày', badge: 'Mới', specs: '7GB/ngày + Free TikTok + gần 120 kênh SCTV/phim.' },
+      { id: 's-dt30', cat: 'mobile_short', sub: 'Data 3–15 ngày', name: 'DT30', price: '30.000đ/7 ngày', badge: 'Mới', specs: '7GB Data/7 ngày.' },
+      { id: 's-y35', cat: 'mobile_short', sub: 'Data 3–15 ngày', name: 'YOLO35', price: '35.000đ/15 ngày', badge: 'Mới', specs: '1GB/ngày trong 15 ngày.' },
+      { id: 's-dt40sc', cat: 'mobile_short', sub: 'Data 3–15 ngày', name: 'DT40SC', price: '40.000đ/7 ngày', badge: 'Mới', specs: '10GB Data/7 ngày.' },
+      { id: 's-5g70', cat: 'mobile_short', sub: 'Data 5G ngắn ngày', name: '5G70', price: '70.000đ/7 ngày', badge: 'Mới', specs: '8GB/ngày + Free TikTok + gần 120 kênh SCTV/phim.' },
+      { id: 's-vd2', cat: 'mobile_short', sub: 'Thoại + Data ngắn ngày', name: 'VD2', price: '2.000đ/ngày', badge: 'Mới', specs: '20p nội mạng VinaPhone + 500MB Data.' },
+      { id: 's-spotv10', cat: 'mobile_short', sub: 'Thoại + Data ngắn ngày', name: 'SPOTV10', price: '10.000đ/ngày', badge: 'Mới', specs: 'Nội mạng <=20p (max 1.440p), 5p ngoại mạng, 5GB Data + MyTV.' },
+      { id: 's-vd50', cat: 'mobile_short', sub: 'Thoại + Data ngắn ngày', name: 'VD50', price: '50.000đ/7 ngày', badge: 'Mới', specs: 'Nội mạng <=10p, 200p cố định VNPT, 5GB/ngày.' },
+      { id: 's-vd100', cat: 'mobile_short', sub: 'Thoại + Data ngắn ngày', name: 'VD100', price: '100.000đ/7 ngày', badge: 'Mới', specs: 'Nội mạng <=10p, 500p cố định VNPT, 100 SMS nội mạng, 8GB/ngày.' },
+      { id: 's-vmaxn', cat: 'mobile_short', sub: 'Thoại / SMS / Cặp đôi', name: 'VMAXN', price: '3.000đ/24h', badge: 'Mới', specs: 'Gọi nội mạng VinaPhone <=10p + 30MB/ngày.' },
+      { id: 's-s50', cat: 'mobile_short', sub: 'Thoại / SMS / Cặp đôi', name: 'S50', price: '3.500đ/ngày', badge: 'Mới', specs: '50 SMS nội mạng VinaPhone.' },
+      { id: 's-tn20n', cat: 'mobile_short', sub: 'Thoại / SMS / Cặp đôi', name: 'TN20N', price: '6.000đ/24h', badge: 'Mới', specs: '20p thoại trong nước + 60MB/ngày.' },
+      { id: 's-capdoi', cat: 'mobile_short', sub: 'Thoại / SMS / Cặp đôi', name: 'CAPDOI', price: '20.000đ/tháng', badge: 'Mới', specs: '2.000 phút gọi giữa 2 thuê bao (mỗi thuê bao 1.000p).' },
+
+      // 8. ESIM DU LỊCH QUỐC TẾ
+      { id: 'esim-3', cat: 'esim', sub: 'eSIM Quốc tế', name: 'eSIM / SIM Du Lịch 3 Ngày', price: 'Theo vùng quốc gia', specs: 'Data Không Giới Hạn tại 15 quốc gia: Úc, TQ, Ai Cập, Pháp, Đức, Hồng Kông, Ý, Nhật, Hàn, Malaysia, Qatar, Singapore, Đài Loan, Thái Lan, UAE.' },
+      { id: 'esim-7', cat: 'esim', sub: 'eSIM Quốc tế', name: 'eSIM / SIM Du Lịch 7 Ngày', price: 'Theo vùng quốc gia', badge: 'Phổ biến', specs: 'Data Không Giới Hạn tại 15 quốc gia (Nhật, Hàn, Thái, Singapore, Úc, Pháp, Đức, TQ, Đài Loan...).' },
+      { id: 'esim-15', cat: 'esim', sub: 'eSIM Quốc tế', name: 'eSIM / SIM Du Lịch 15 Ngày', price: 'Theo vùng quốc gia', specs: 'Data Không Giới Hạn tại 15 quốc gia, nhận mã QR kích hoạt nhanh.' }
+    ];
+
+    const WIZARD_NEEDS = [
+      { id: 'need-family', title: 'Hộ gia đình lắp mới', desc: 'Internet + Mesh hoặc Camera giá tiết kiệm', ids: ['fam-slayf', 'fam-h1m', 'fam-hcc', 'fam-htvone', 'fam-h1'] },
+      { id: 'need-cafe', title: 'Quán Cafe, Homestay, Shop', desc: 'Chịu tải đông khách, phủ sóng nhiều tầng', ids: ['cafe-w1', 'cafe-w2', 'cafe-s1', 'cafe-s2', 'mesh-p3'] },
+      { id: 'need-biz', title: 'Doanh nghiệp & IP Tĩnh', desc: 'Cam kết quốc tế, dự phòng 4G/5G, nhiều IP', ids: ['biz-eco3', 'biz-x2', 'biz-x3', 'biz-f4', 'biz-m1', 'biz-ip1'] },
+      { id: 'need-cam', title: 'Lắp thêm Camera & Mesh', desc: 'Camera Indoor/Outdoor, Đầu ghi, Mesh thuê/mua', ids: ['cam-in', 'cam-out', 'cam-combo', 'ttn-mesh6', 'ttn-nvr', 'mesh-p2'] },
+      { id: 'need-mob', title: 'Sim Data & Thoại VinaPhone', desc: 'Combo tháng bán chạy + gói lẻ ngắn ngày', ids: ['mob-fclub', 'mob-d159v', 'mob-5g150', 'mob-d169g', 's-d20', 's-5g70'] },
+      { id: 'need-esim', title: 'Đi du lịch / Công tác nước ngoài', desc: 'SIM & eSIM Data Không Giới Hạn 15 quốc gia', ids: ['esim-3', 'esim-7', 'esim-15'] }
+    ];
+
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let activeNeedId = WIZARD_NEEDS[0].id;
+
+    const categoryTabsEl = document.getElementById('categoryTabs');
+    const packageGridEl = document.getElementById('packageGrid');
+    const resultSummaryEl = document.getElementById('resultSummary');
+    const emptyStateEl = document.getElementById('emptyState');
+    const searchInputEl = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const resetFilterBtn = document.getElementById('resetFilterBtn');
+    const catalogViewEl = document.getElementById('catalogView');
+    const wizardViewEl = document.getElementById('wizardView');
+    const modeCatalogBtn = document.getElementById('modeCatalogBtn');
+    const modeWizardBtn = document.getElementById('modeWizardBtn');
+    const wizardNeedsEl = document.getElementById('wizardNeeds');
+    const wizardResultsEl = document.getElementById('wizardResults');
+    const toastEl = document.getElementById('toast');
+    const toastTextEl = document.getElementById('toastText');
+    let toastTimer = null;
+
+    function showToast(message) {
+      toastTextEl.textContent = message;
+      toastEl.classList.remove('hidden');
+      toastEl.classList.add('flex');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+        toastEl.classList.remove('flex');
+      }, 2200);
+    }
+
+    function copyQuote(pkg) {
+      const text = `📌 GÓI ${pkg.name} — ${pkg.price}\n• Chi tiết: ${pkg.specs}\n• Tư vấn & lắp đặt nhanh tại Bảo Lộc – Lâm Đồng:\n  Anh Tuấn | Hotline/Zalo: 0948.52.90.90 - 0829.546.546\n  Website: vnptlamdong.net`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`Đã sao chép báo giá ${pkg.name}`)).catch(() => fallbackCopy(text, pkg.name));
+      } else {
+        fallbackCopy(text, pkg.name);
+      }
+    }
+
+    function fallbackCopy(text, name) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Đã sao chép báo giá ${name}`);
+      } catch (e) {
+        showToast('Không thể sao chép tự động');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function getCategoryCount(catId) {
+      if (catId === 'all') return PACKAGES.length;
+      return PACKAGES.filter(p => p.cat === catId).length;
+    }
+
+    function renderTabs() {
+      categoryTabsEl.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const count = getCategoryCount(cat.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = activeCategory === cat.id;
+        btn.className = isActive
+          ? 'shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-[#0066CC] text-white shadow-sm transition'
+          : 'shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition';
+        btn.textContent = `${cat.label} (${count})`;
+        btn.addEventListener('click', () => {
+          activeCategory = cat.id;
+          renderTabs();
+          renderPackages();
+        });
+        categoryTabsEl.appendChild(btn);
+      });
+    }
+
+    function createPackageCard(pkg) {
+      const card = document.createElement('div');
+      card.className = 'bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-3';
+
+      const top = document.createElement('div');
+      const metaRow = document.createElement('div');
+      metaRow.className = 'flex items-center justify-between gap-2 mb-1.5';
+
+      const subBadge = document.createElement('span');
+      subBadge.className = 'text-[11px] font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md';
+      subBadge.textContent = pkg.sub;
+      metaRow.appendChild(subBadge);
+
+      if (pkg.badge) {
+        const tag = document.createElement('span');
+        tag.className = pkg.badge === 'Mới'
+          ? 'text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md'
+          : 'text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md';
+        tag.textContent = pkg.badge;
+        metaRow.appendChild(tag);
+      }
+      top.appendChild(metaRow);
+
+      const title = document.createElement('h3');
+      title.className = 'text-base font-bold text-slate-900 leading-snug';
+      title.textContent = pkg.name;
+      top.appendChild(title);
+
+      const price = document.createElement('div');
+      price.className = 'text-lg font-extrabold text-[#0066CC] mt-1';
+      price.textContent = pkg.price;
+      top.appendChild(price);
+
+      const specs = document.createElement('p');
+      specs.className = 'text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed';
+      specs.textContent = pkg.specs;
+      top.appendChild(specs);
+
+      card.appendChild(top);
+
+      const actions = document.createElement('div');
+      actions.className = 'pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'flex-1 inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-[#0066CC] hover:text-white text-slate-800 font-semibold text-xs py-2 px-3 rounded-lg transition';
+      copyBtn.innerHTML = '<i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy báo giá</span>';
+      copyBtn.addEventListener('click', () => copyQuote(pkg));
+      actions.appendChild(copyBtn);
+
+      const zaloLink = document.createElement('a');
+      zaloLink.href = 'https://zalo.me/0829546546';
+      zaloLink.target = '_blank';
+      zaloLink.rel = 'noopener noreferrer';
+      zaloLink.className = 'inline-flex items-center justify-center gap-1 bg-sky-50 hover:bg-sky-100 text-[#0052A3] font-semibold text-xs py-2 px-3 rounded-lg transition';
+      zaloLink.textContent = 'Tư vấn';
+      actions.appendChild(zaloLink);
+
+      card.appendChild(actions);
+      return card;
+    }
+
+    function renderPackages() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = PACKAGES.filter(pkg => {
+        const matchCat = activeCategory === 'all' || pkg.cat === activeCategory;
+        if (!matchCat) return false;
+        if (!q) return true;
+        return (
+          pkg.name.toLowerCase().includes(q) ||
+          pkg.sub.toLowerCase().includes(q) ||
+          pkg.price.toLowerCase().includes(q) ||
+          pkg.specs.toLowerCase().includes(q)
+        );
+      });
+
+      packageGridEl.innerHTML = '';
+      if (filtered.length === 0) {
+        emptyStateEl.classList.remove('hidden');
+        resultSummaryEl.textContent = '0 gói cước phù hợp';
+      } else {
+        emptyStateEl.classList.add('hidden');
+        resultSummaryEl.textContent = `Đang hiển thị ${filtered.length} gói cước`;
+        filtered.forEach(pkg => packageGridEl.appendChild(createPackageCard(pkg)));
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderWizard() {
+      wizardNeedsEl.innerHTML = '';
+      WIZARD_NEEDS.forEach(need => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = activeNeedId === need.id;
+        btn.className = isActive
+          ? 'text-left p-3.5 rounded-xl border-2 border-[#0066CC] bg-sky-50/70 transition'
+          : 'text-left p-3.5 rounded-xl border border-slate-200 hover:border-sky-300 bg-white transition';
+        btn.innerHTML = `<div class="font-bold text-sm text-slate-900">${need.title}</div><div class="text-xs text-slate-500 mt-0.5">${need.desc}</div>`;
+        btn.addEventListener('click', () => {
+          activeNeedId = need.id;
+          renderWizard();
+        });
+        wizardNeedsEl.appendChild(btn);
+      });
+
+      const currentNeed = WIZARD_NEEDS.find(n => n.id === activeNeedId) || WIZARD_NEEDS[0];
+      wizardResultsEl.innerHTML = '';
+      currentNeed.ids.forEach(id => {
+        const pkg = PACKAGES.find(p => p.id === id);
+        if (pkg) wizardResultsEl.appendChild(createPackageCard(pkg));
+      });
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    searchInputEl.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      if (searchQuery.length > 0) {
+        clearSearchBtn.classList.remove('hidden');
+      } else {
+        clearSearchBtn.classList.add('hidden');
+      }
+      renderPackages();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInputEl.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderPackages();
+    });
+
+    resetFilterBtn.addEventListener('click', () => {
+      activeCategory = 'all';
+      searchQuery = '';
+      searchInputEl.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderTabs();
+      renderPackages();
+    });
+
+    modeCatalogBtn.addEventListener('click', () => {
+      catalogViewEl.classList.remove('hidden');
+      wizardViewEl.classList.add('hidden');
+      modeCatalogBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#0052A3] shadow-sm transition';
+      modeWizardBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/15 text-white hover:bg-white/25 transition inline-flex items-center gap-1.5';
+    });
+
+    modeWizardBtn.addEventListener('click', () => {
+      catalogViewEl.classList.add('hidden');
+      wizardViewEl.classList.remove('hidden');
+      modeWizardBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#0052A3] shadow-sm transition inline-flex items-center gap-1.5';
+      modeCatalogBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/15 text-white hover:bg-white/25 transition';
+      renderWizard();
+    });
+
+    renderTabs();
+    renderPackages();
+  </script>
+</body>
+</html>
