@@ -165,6 +165,8 @@
       { id: 'fam-vip1m', cat: 'family', sub: 'HomeTV VIP', name: 'HomeTV VIP1 Mesh', price: '270.000đ/tháng', specs: '300 Mbps + MyTV VIP App + 01 WiFi Mesh 6.' },
       { id: 'fam-vip3m', cat: 'family', sub: 'HomeTV VIP', name: 'HomeTV VIP3 Mesh', price: '360.000đ/tháng', specs: '500ULM Mbps + MyTV VIP App + 01 WiFi Mesh 6.' },
       { id: 'fam-sanh2', cat: 'family', sub: 'Tích hợp Di động', name: 'HOME SÀNH 2', price: '249.000đ/tháng', badge: 'Mới', specs: '300 Mbps + Thoại nội nhóm thành viên + 3GB/ngày + 1.500p nội mạng + 89p ngoại mạng (tối đa 6 thành viên).' },
+      { id: 'fam-hatde1', cat: 'family', sub: 'Tích hợp Di động', name: 'Home Hạt Dẻ 1', price: '270.000đ/tháng', badge: 'Mới', specs: '300 ULM Mbps + MyTV Plus1 + Chủ nhóm 4GB/ngày + 10GB/tháng chia sẻ + 1.000p thoại nội nhóm (tối đa 4 TV). 3T: 810K | 6T: 1.620K | 12/13T: 3.240K.' },
+      { id: 'fam-hatde2', cat: 'family', sub: 'Tích hợp Di động', name: 'Home Hạt Dẻ 2', price: '350.000đ/tháng', badge: 'Mới', specs: '500 ULM Mbps + MyTV Plus1 + Chủ nhóm 4GB/ngày + 30GB/tháng chia sẻ + 1.000p thoại nội nhóm (tối đa 4 TV). 3T: 1.050K | 6T: 2.100K | 12/13T: 4.200K.' },
 
       // 2. MYTV LẺ & KÊNH CỘNG THÊM
       { id: 'mytv-flexi', cat: 'mytv', sub: 'MyTV App lẻ', name: 'MyTV Flexi 1 / Flexi 2', price: '65.000đ/tháng', specs: 'Truyền hình MyTV trên SmartTV/Điện thoại, gói Flexi 1 hoặc Flexi 2.' },
@@ -465,17 +467,26 @@
       return card;
     }
 
+    function normalizeText(str) {
+      return (str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase();
+    }
+
     function renderPackages() {
-      const q = searchQuery.trim().toLowerCase();
+      const q = normalizeText(searchQuery.trim());
       const filtered = PACKAGES.filter(pkg => {
         const matchCat = activeCategory === 'all' || pkg.cat === activeCategory;
         if (!matchCat) return false;
         if (!q) return true;
         return (
-          pkg.name.toLowerCase().includes(q) ||
-          pkg.sub.toLowerCase().includes(q) ||
-          pkg.price.toLowerCase().includes(q) ||
-          pkg.specs.toLowerCase().includes(q)
+          normalizeText(pkg.name).includes(q) ||
+          normalizeText(pkg.sub).includes(q) ||
+          normalizeText(pkg.price).includes(q) ||
+          normalizeText(pkg.specs).includes(q)
         );
       });
 
